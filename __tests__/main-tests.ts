@@ -14,8 +14,8 @@ describe('It loads the node shapes', () => {
       expect(`${shape.property['rdf:type']}`).toEqual('http://www.w3.org/ns/shacl#NodeShape');
     }
   });
-  it('Should have at least 95 NodeShapes (based on quick estimate)', async () => {
-    expect((await shapes).length).toBeGreaterThanOrEqual(95);
+  it('Should have exactly 95 NodeShapes', async () => {
+    expect((await shapes).length).toEqual(95);
   });
 });
 
@@ -31,7 +31,7 @@ describe('It loads the proxied node shapes', () => {
       expect(`${shape['rdf:type']}`).toEqual('http://www.w3.org/ns/shacl#NodeShape');
     }
   });
-  it('Should have at same number of shapes and proxied shapes', async () => {
-    expect((await shapes).length).toBeGreaterThanOrEqual((await ProxiedNodeShapes).length);
+  it('Should have the same number of shapes and proxied shapes', async () => {
+    expect((await shapes).length).toEqual((await ProxiedNodeShapes).length);
   });
 });
