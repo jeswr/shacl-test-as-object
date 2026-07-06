@@ -107,27 +107,44 @@ export function toMap<
   return record;
 }
 
+// Defers `factory` until the returned promise is first used, so that importing
+// this module does not eagerly load (and inference) the whole test suite. The
+// factory runs at most once; all consumers share the same underlying promise.
+function lazy<T>(factory: () => Promise<T>): Promise<T> {
+  let promise: Promise<T> | undefined;
+  const force = () => {
+    promise = promise ?? factory();
+    return promise;
+  };
+  return {
+    then: (onfulfilled, onrejected) => force().then(onfulfilled, onrejected),
+    catch: (onrejected) => force().catch(onrejected),
+    finally: (onfinally) => force().finally(onfinally),
+    [Symbol.toStringTag]: 'Promise',
+  } as Promise<T>;
+}
+
 /**
  * All NodeShapes in the SHACL (https://www.w3.org/ns/shacl#) test suite
  */
-const entries = getEntries(`file://${path.join(__dirname, '..')}/test-shapes/`);
-export const inferencedEntries = getEntries(`file://${path.join(__dirname, '..')}/test-shapes/`, true);
+const entries = lazy(() => getEntries(`file://${path.join(__dirname, '..')}/test-shapes/`));
+export const inferencedEntries = lazy(() => getEntries(`file://${path.join(__dirname, '..')}/test-shapes/`, true));
 
 export default entries;
-export const NodeShapesMapPromise = (async () => toMap(await entries))();
-export const InferencedNodeShapesMapPromise = (async () => toMap(await inferencedEntries))();
+export const NodeShapesMapPromise = lazy(async () => toMap(await entries));
+export const InferencedNodeShapesMapPromise = lazy(async () => toMap(await inferencedEntries));
 
 async function getProxiedEntries(input: Promise<Resource[]>): Promise<ProxiedResource<string>[]> {
   return (await input).map((entry) => RdfObjectProxy(entry));
 }
 
-export const ProxiedNodeShapes = getProxiedEntries(entries);
-export const ProxiedNodeShapesMapPromise = (async () => toMap(await ProxiedNodeShapes))();
+export const ProxiedNodeShapes = lazy(() => getProxiedEntries(entries));
+export const ProxiedNodeShapesMapPromise = lazy(async () => toMap(await ProxiedNodeShapes));
 
-export const InferencedProxiedNodeShapes = getProxiedEntries(inferencedEntries);
-export const InferencedProxiedNodeShapesMapPromise = (
-  async () => toMap(await InferencedProxiedNodeShapes)
-)();
+export const InferencedProxiedNodeShapes = lazy(() => getProxiedEntries(inferencedEntries));
+export const InferencedProxiedNodeShapesMapPromise = lazy(
+  async () => toMap(await InferencedProxiedNodeShapes),
+);
 
 export const getNodeShapes = getEntries;
 export const getProxiedNodeShapes = getProxiedEntries;
