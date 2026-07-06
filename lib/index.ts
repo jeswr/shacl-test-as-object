@@ -61,14 +61,10 @@ async function getEntries(base: string, inference = false): Promise<Resource[]> 
   }
   await loader.importArray(quads);
   let manifests = [loader.resources[base]];
-  let entries: Resource[] = [];
   while (manifests.length > 0) {
     const tempManifestsString = [];
     for (const manifest of manifests) {
       if (manifest) {
-        for (const entry of manifest.properties.entries) {
-          entries = [...entries, ...(entry.list ?? [])];
-        }
         for (const include of manifest.properties.include) {
           const includeString = `${include}`.replace('manifest.ttl', '');
           tempManifestsString.push(includeString);
@@ -83,7 +79,6 @@ async function getEntries(base: string, inference = false): Promise<Resource[]> 
     }
     manifests = tempManifests;
   }
-  // return entries;
   const shapes: Resource[] = [];
   for (const resource in loader.resources) {
     // console.log(loader.resources[resource])
