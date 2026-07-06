@@ -15,9 +15,9 @@ describe('It loads the node shapes', () => {
       expect(`${shape.property['rdf:type']}`).toEqual('http://www.w3.org/ns/shacl#NodeShape');
     }
   });
-  it('Should have at least 95 NodeShapes (based on quick estimate)', async () => {
+  it('Should have exactly 95 NodeShapes', async () => {
     const shapes = getNodeShapes(`file://${path.join(__dirname, '..')}/test-shapes/`);
-    expect((await shapes).length).toBeGreaterThanOrEqual(95);
+    expect((await shapes).length).toEqual(95);
   });
 });
 
@@ -34,10 +34,10 @@ describe('It loads the proxied node shapes', () => {
       expect(`${shape['rdf:type']}`).toEqual('http://www.w3.org/ns/shacl#NodeShape');
     }
   });
-  it('Should have at same number of shapes and proxied shapes', async () => {
+  it('Should have the same number of shapes and proxied shapes', async () => {
     const shapes = getNodeShapes(`file://${path.join(__dirname, '..')}/test-shapes/`);
     const ProxiedNodeShapes = getProxiedNodeShapes(getNodeShapes(`file://${path.join(__dirname, '..')}/test-shapes/`));
-    expect((await shapes).length).toBeGreaterThanOrEqual((await ProxiedNodeShapes).length);
+    expect((await shapes).length).toEqual((await ProxiedNodeShapes).length);
   });
 });
 
@@ -59,9 +59,9 @@ describe('It loads the inferenced proxied node shapes', () => {
       // expect(`${shape.closed}`).not.toEqual('undefined');
     }
   });
-  it('Should have at same number of shapes and proxied shapes', async () => {
+  it('Should have the same number of shapes and proxied shapes', async () => {
     const shapes = getNodeShapes(`file://${path.join(__dirname, '..')}/test-shapes/`);
     const ProxiedNodeShapes = getProxiedNodeShapes(getNodeShapes(`file://${path.join(__dirname, '..')}/test-shapes/`, true));
-    expect((await shapes).length).toBeGreaterThanOrEqual((await ProxiedNodeShapes).length);
+    expect((await shapes).length).toEqual((await ProxiedNodeShapes).length);
   });
 });
